@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indoor Plants</title>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f7f5ef;
+      --card: #ffffff;
+      --text: #1f2a1f;
+      --muted: #5c6b5c;
+      --green: #2f6f3e;
+      --green-soft: #e3efe2;
+      --border: #e2e6dc;
+    }
+
+    html, body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    body.locked { overflow: hidden; }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 5;
+      background: rgba(247, 245, 239, 0.92);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 20px; color: var(--green); }
+    .logo svg { width: 28px; height: 28px; }
+    .nav ul { display: flex; gap: 26px; list-style: none; font-size: 15px; }
+    .nav ul a:hover { color: var(--green); }
+
+    /* Hero */
+    .hero { padding: 72px 0 56px; }
+    .hero-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; }
+    .eyebrow { display: inline-block; background: var(--green-soft); color: var(--green); font-size: 13px; font-weight: 600; padding: 4px 12px; border-radius: 99px; margin-bottom: 16px; }
+    .hero h1 { font-size: 48px; line-height: 1.1; margin-bottom: 18px; }
+    .hero p { font-size: 18px; color: var(--muted); margin-bottom: 28px; max-width: 480px; }
+    .btn-primary { display: inline-block; background: var(--green); color: #fff; padding: 14px 28px; border-radius: 10px; font-weight: 600; transition: background 0.15s; }
+    .btn-primary:hover { background: #245832; }
+    .hero-art {
+      aspect-ratio: 1 / 1; border-radius: 24px;
+      background: radial-gradient(circle at 30% 30%, #cfe6c8, #8fbf88 60%, #5d9a5b);
+      display: flex; align-items: flex-end; justify-content: center; overflow: hidden;
+    }
+    .hero-art svg { width: 78%; }
+
+    /* Sections */
+    section { padding: 56px 0; }
+    .section-title { font-size: 32px; margin-bottom: 8px; text-align: center; }
+    .section-sub { color: var(--muted); text-align: center; margin-bottom: 36px; }
+
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .plant-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
+    .plant-card:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(0,0,0,0.08); }
+    .plant-img { height: 170px; display: flex; align-items: center; justify-content: center; font-size: 72px; }
+    .plant-body { padding: 16px; }
+    .plant-body h3 { font-size: 17px; margin-bottom: 4px; }
+    .plant-body p { font-size: 14px; color: var(--muted); }
+    .tag { display: inline-block; margin-top: 10px; font-size: 12px; background: var(--green-soft); color: var(--green); padding: 2px 10px; border-radius: 99px; }
+
+    .benefits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .benefit { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 26px; }
+    .benefit .icon { font-size: 32px; margin-bottom: 10px; }
+    .benefit h3 { font-size: 18px; margin-bottom: 6px; }
+    .benefit p { color: var(--muted); font-size: 15px; }
+
+    .tips { background: var(--green); color: #fff; border-radius: 24px; padding: 44px 36px; }
+    .tips h2 { font-size: 30px; margin-bottom: 20px; }
+    .tips ol { padding-left: 22px; display: grid; gap: 10px; font-size: 16px; }
+    .tips li span { opacity: 0.85; }
+
+    footer { border-top: 1px solid var(--border); padding: 28px 0; color: var(--muted); font-size: 14px; }
+    .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .foot a:hover { color: var(--green); }
+
+    /* Popup (site-styled modal) */
+    .overlay {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(20, 30, 20, 0.6);
+      backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .overlay.hidden { display: none; }
+    .popup {
+      background: var(--card); border-radius: 18px; width: 100%; max-width: 360px;
+      padding: 28px 24px 18px; position: relative; text-align: center;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.28);
+      animation: popIn 0.32s cubic-bezier(0.34, 1.46, 0.64, 1) both;
+    }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.85) translateY(20px); } to { opacity: 1; transform: none; } }
+    .close-btn {
+      position: absolute; top: 10px; right: 10px; width: 32px; height: 32px;
+      border: none; background: transparent; cursor: pointer; border-radius: 50%;
+      color: #757575; font-size: 20px; line-height: 1;
+    }
+    .close-btn:hover { background: #f0f0f0; color: #333; }
+    .age-badge {
+      width: 72px; height: 72px; margin: 0 auto 14px;
+      border-radius: 50%; border: 4px solid #d93025; color: #d93025;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; font-weight: 800;
+    }
+    .popup h2 { font-size: 21px; margin-bottom: 6px; }
+    .popup p { color: var(--muted); font-size: 15px; margin-bottom: 20px; }
+    .popup-actions { display: flex; gap: 10px; }
+    .popup-actions button { flex: 1; padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: #fff; color: var(--text); }
+    .popup-actions .yes { background: var(--green); border-color: var(--green); color: #fff; }
+    .popup-actions .yes:hover { background: #245832; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .benefits { grid-template-columns: 1fr; }
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 38px; }
+    }
+    @media (max-width: 600px) {
+      .nav ul { display: none; }
+      .hero { padding: 40px 0; }
+      .hero h1 { font-size: 32px; }
+      .grid { grid-template-columns: 1fr; }
+      .tips { padding: 30px 20px; }
+      .section-title { font-size: 26px; }
+    }
+  </style>
+</head>
+
+<body class="locked">
+
+  <header>
+    <div class="container nav">
+      <a href="#" class="logo">
+        <svg viewBox="0 0 24 24" fill="#2f6f3e" aria-hidden="true"><path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z"/></svg>
+        Indoor Plants
+      </a>
+      <ul>
+        <li><a href="#plants">Plants</a></li>
+        <li><a href="#benefits">Benefits</a></li>
+        <li><a href="#care">Care Tips</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">🌿 Bring nature home</span>
+          <h1>Fresh greenery for every corner of your home</h1>
+          <p>Discover easy-care indoor plants that clean the air, lift your mood, and make any space feel alive.</p>
+          <a href="#plants" class="btn-primary">Explore Plants</a>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <svg viewBox="0 0 200 200">
+            <path d="M100 120 C60 100 50 60 70 30 C90 60 100 90 100 120Z" fill="#2f6f3e"/>
+            <path d="M100 120 C140 100 150 60 130 30 C110 60 100 90 100 120Z" fill="#3f8a4f"/>
+            <path d="M100 125 C70 120 40 100 30 75 C65 80 90 100 100 125Z" fill="#4d9b5c"/>
+            <path d="M100 125 C130 120 160 100 170 75 C135 80 110 100 100 125Z" fill="#2f6f3e"/>
+            <rect x="97" y="100" width="6" height="40" fill="#24572f"/>
+            <path d="M65 135 H135 L125 200 H75 Z" fill="#c9774e"/>
+            <rect x="60" y="130" width="80" height="12" rx="3" fill="#b5653f"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section id="plants">
+      <div class="container">
+        <h2 class="section-title">Popular Indoor Plants</h2>
+        <p class="section-sub">Hand-picked favourites that thrive indoors</p>
+        <div class="grid">
+          <div class="plant-card">
+            <div class="plant-img" style="background:#e3efe2">🪴</div>
+            <div class="plant-body"><h3>Snake Plant</h3><p>Nearly indestructible and great for low light.</p><span class="tag">Beginner</span></div>
+          </div>
+          <div class="plant-card">
+            <div class="plant-img" style="background:#eef3e0">🌿</div>
+            <div class="plant-body"><h3>Pothos</h3><p>Fast-growing trailing vines for shelves and baskets.</p><span class="tag">Low light</span></div>
+          </div>
+          <div class="plant-card">
+            <div class="plant-img" style="background:#e0efe9">🌱</div>
+            <div class="plant-body"><h3>Monstera</h3><p>Iconic split leaves that make a bold statement.</p><span class="tag">Bright indirect</span></div>
+          </div>
+          <div class="plant-card">
+            <div class="plant-img" style="background:#f1ede0">🌵</div>
+            <div class="plant-body"><h3>Succulents</h3><p>Compact, sun-loving, and need very little water.</p><span class="tag">Sunny spot</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="benefits">
+      <div class="container">
+        <h2 class="section-title">Why Indoor Plants?</h2>
+        <p class="section-sub">Small plants, big difference</p>
+        <div class="benefits">
+          <div class="benefit"><div class="icon">💨</div><h3>Fresher Air</h3><p>Many houseplants help filter common indoor pollutants.</p></div>
+          <div class="benefit"><div class="icon">😊</div><h3>Better Mood</h3><p>Greenery is linked to lower stress and improved focus.</p></div>
+          <div class="benefit"><div class="icon">🏡</div><h3>Beautiful Spaces</h3><p>Add colour, texture and life to any room.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="care">
+      <div class="container">
+        <div class="tips">
+          <h2>Quick Care Tips</h2>
+          <ol>
+            <li><strong>Light:</strong> <span>Most plants love bright, indirect light near a window.</span></li>
+            <li><strong>Water:</strong> <span>Water when the top inch of soil feels dry — overwatering is the #1 mistake.</span></li>
+            <li><strong>Drainage:</strong> <span>Use pots with drainage holes to prevent root rot.</span></li>
+            <li><strong>Humidity:</strong> <span>Mist tropical plants or group them together.</span></li>
+            <li><strong>Feeding:</strong> <span>Fertilise monthly during spring and summer.</span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot">
+      <span>&copy; 2026 Indoor Plants. All rights reserved.</span>
+      <a href="privacy.html">Privacy Policy</a>
+    </div>
+  </footer>
+
+  <!-- Popup overlay -->
+  <div class="overlay" id="overlay">
+    <div class="popup" role="dialog" aria-modal="true" aria-labelledby="popup-title">
+      <button class="close-btn" onclick="goNo()" aria-label="Close">&times;</button>
+      <div class="age-badge">18+</div>
+      <h2 id="popup-title">Age Verification</h2>
+      <p>You must be 18 years or older to enter this website. Please confirm your age.</p>
+      <div class="popup-actions">
+        <button onclick="goNo()">I'm under 18</button>
+        <button class="yes" onclick="goYes()">I'm 18 or older</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var yes = '#';
+    var no  = '#';
+
+    function closePopup() {
+      document.getElementById('overlay').classList.add('hidden');
+      document.body.classList.remove('locked');
+    }
+
+    function goYes() {
+      if (yes && yes !== '#') { window.location.href = yes; } else { closePopup(); }
+    }
+
+    function goNo() {
+      if (no && no !== '#') { window.location.href = no; return; }
+      document.querySelector('.popup').innerHTML =
+        '<div class="age-badge">18+</div>' +
+        '<h2>Access Denied</h2>' +
+        '<p>Sorry, you must be 18 or older to view this website.</p>';
+    }
+  </script>
+
+</body>
+</html>
